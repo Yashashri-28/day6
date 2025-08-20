@@ -1,0 +1,50 @@
+import java.util.*;
+
+public class ZeroSumSubarrays {
+    
+    public static List<int[]> findZeroSumSubarrays(int[] arr) {
+        // Result list to store pairs of (start, end)
+        List<int[]> result = new ArrayList<>();
+
+        // Map to store prefix_sum -> list of indices where it occurred
+        Map<Integer, List<Integer>> hashmap = new HashMap<>();
+
+        int prefixSum = 0;
+
+        for (int i = 0; i < arr.length; i++) {
+            prefixSum += arr[i];
+
+            // Case 1: If prefix sum itself is 0, subarray (0..i) is zero-sum
+            if (prefixSum == 0) {
+                result.add(new int[]{0, i});
+            }
+
+            // Case 2: If prefix sum was seen before
+            if (hashmap.containsKey(prefixSum)) {
+                List<Integer> indices = hashmap.get(prefixSum);
+                for (int startIndex : indices) {
+                    // Subarray between (startIndex+1 .. i) has sum = 0
+                    result.add(new int[]{startIndex + 1, i});
+                }
+            }
+
+            // Add current index to hashmap
+            hashmap.putIfAbsent(prefixSum, new ArrayList<>());
+            hashmap.get(prefixSum).add(i);
+        }
+
+        return result;
+    }
+
+    // Driver function to test
+    public static void main(String[] args) {
+        int[] arr = {1, 2, -3, 3, -1, 2};
+
+        List<int[]> subarrays = findZeroSumSubarrays(arr);
+
+        // Print results
+        for (int[] subarray : subarrays) {
+            System.out.println("(" + subarray[0] + ", " + subarray[1] + ")");
+        }
+    }
+}
